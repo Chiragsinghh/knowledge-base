@@ -1,34 +1,34 @@
 class Solution {
 public:
-    vector<vector<string>> accountsMerge(vector<vector<string>>& acts) {
-        map<string, string> owner;
-        map<string, string> parents;
-        map<string, set<string>> unions;
-        for (int i = 0; i < acts.size(); i++) {
-            for (int j = 1; j < acts[i].size(); j++) {
-                parents[acts[i][j]] = acts[i][j];
-                owner[acts[i][j]] = acts[i][0];
+    string find(string s, unordered_map<string,string>& parent) {
+        while (parent[s] != s) { parent[s] = parent[parent[s]]; s = parent[s]; }
+        return s;
+    }
+    vector<vector<string>> accountsMerge(vector<vector<string>>& accounts) {
+        unordered_map<string,string> parent, emailToName;
+        for (auto& acc : accounts) {
+            for (size_t i = 1; i < acc.size(); i++) {
+                if (!parent.count(acc[i])) parent[acc[i]] = acc[i];
+                emailToName[acc[i]] = acc[0];
             }
         }
-        for (int i = 0; i < acts.size(); i++) {
-            string p = find(acts[i][1], parents);
-            for (int j = 2; j < acts[i].size(); j++)
-                parents[find(acts[i][j], parents)] = p;
+        for (auto& acc : accounts) {
+            if (acc.size() < 2) continue;
+            string r1 = find(acc[1], parent);
+            for (size_t i = 2; i < acc.size(); i++) {
+                string r2 = find(acc[i], parent);
+                if (r1 != r2) parent[r2] = r1;
+            }
         }
-        for (int i = 0; i < acts.size(); i++)
-            for (int j = 1; j < acts[i].size(); j++)
-                unions[find(acts[i][j], parents)].insert(acts[i][j]);
-
-        vector<vector<string>> res;
-        for (pair<string, set<string>> p : unions) {
-            vector<string> emails(p.second.begin(), p.second.end());
-            emails.insert(emails.begin(), owner[p.first]);
-            res.push_back(emails);
+        unordered_map<string, set<string>> unions;
+        for (auto& kv : parent) unions[find(kv.first, parent)].insert(kv.first);
+        vector<vector<string>> result;
+        for (auto& u : unions) {
+            vector<string> merged;
+            merged.push_back(emailToName[u.first]);
+            for (auto& e : u.second) merged.push_back(e);
+            result.push_back(merged);
         }
-        return res;
-    }
-private:
-    string find(string s, map<string, string>& p) {
-        return p[s] == s ? s : find(p[s], p);
+        return result;
     }
 };
