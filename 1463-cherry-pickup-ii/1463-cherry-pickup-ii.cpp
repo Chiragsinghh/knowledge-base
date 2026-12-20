@@ -1,39 +1,34 @@
 class Solution {
 public:
-    int helper(int r, int c1, int c2, vector<vector<int>>& grid, vector<vector<vector<int>>>& dp) {
-        int n = grid.size();
-        int m = grid[0].size();
-
-        if (c1 < 0 || c1 >= m || c2 < 0 || c2 >= m) {
-            return -1e9; 
+    int helper(int x,int i,int j,int m,int n,vector<vector<int>>& grid,vector<vector<vector<int>>>&dp){
+        if(x<0 || i<0 || j<0 || x>=m || i>=n || j>=n){
+            return INT_MIN;
         }
 
-        if (r == n - 1) {
-            if (c1 == c2) return grid[r][c1];
-            return grid[r][c1] + grid[r][c2];
+        if(x == m-1){
+            if(i==j) return grid[x][i];
+            return grid[x][i] + grid[x][j];
         }
-
-        if (dp[r][c1][c2] != -1) {
-            return dp[r][c1][c2];
+        if(dp[x][i][j]!= -1){
+            return dp[x][i][j];
         }
-        int cherries = (c1 == c2) ? grid[r][c1] : grid[r][c1] + grid[r][c2];
+        
+        int cherries = (i == j) ? grid[x][i] : grid[x][i] + grid[x][j];
 
-        int maxNext = -1e9;
+        int maxi = INT_MIN;
         for (int d1 = -1; d1 <= 1; d1++) {
             for (int d2 = -1; d2 <= 1; d2++) {
-                maxNext = max(maxNext, helper(r + 1, c1 + d1, c2 + d2, grid, dp));
+                maxi = max(maxi, helper(x+1, i + d1, j + d2,m,n, grid,dp));
             }
         }
 
-        return dp[r][c1][c2] = cherries + maxNext;
+        return dp[x][i][j] = cherries+maxi;
     }
-
     int cherryPickup(vector<vector<int>>& grid) {
-        int n = grid.size();
-        int m = grid[0].size();
-        
-        vector<vector<vector<int>>> dp(n, vector<vector<int>>(m, vector<int>(m, -1)));
-        
-        return helper(0, 0, m - 1, grid, dp);
+        int m = grid.size();
+        int n = grid[0].size();
+        vector<vector<vector<int>>>dp(m, vector<vector<int>>(n,vector<int>(n,-1)));
+        int ans = helper(0,0,n-1,m,n,grid,dp);
+        return ans;
     }
 };
