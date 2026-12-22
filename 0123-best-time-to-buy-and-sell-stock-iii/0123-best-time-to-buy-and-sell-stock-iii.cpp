@@ -1,31 +1,29 @@
 class Solution {
 public:
-    // REMOVED '&' from profit and transaction to pass them BY VALUE
-    int solve(int i, vector<int>& prices, int transaction, int buy,vector<vector<vector<int>>>&dp){
-        if (i == prices.size() || transaction == 0) {
-            return 0;
+    int helper(int i,int buy,int t,vector<int>&prices,vector<vector<vector<int>>>&dp){
+        if(i>= prices.size() || t==0) return 0;
+
+        if(dp[i][buy][t] != -1){
+            return dp[i][buy][t];
         }
 
-        if(dp[i][transaction][buy]!=-1){
-            return dp[i][transaction][buy];
-        }
-
-        int profit=0;
+        int profit = 0;
         if(buy){
-            // Choice 1: Skip buying today
-            profit = max(solve(i+1, prices, transaction, 0,dp)-prices[i],solve(i+1, prices, transaction, 1,dp));
-        } else {
-            profit = max(solve(i+1,prices,transaction-1, 1,dp)+prices[i],solve(i+1,prices,transaction, 0,dp));
+            int buyprofit = -prices[i] + helper(i+1,!buy,t,prices,dp);
+            int buyskip = helper(i+1,buy,t,prices,dp);
+            profit = max(buyprofit,buyskip);
+        }else{
+            int sellprofit = prices[i] + helper(i+1,!buy,t-1,prices,dp);
+            int sellskip = helper(i+1,buy,t,prices,dp);
+            profit = max(sellprofit,sellskip); 
         }
 
-        return dp[i][transaction][buy]= profit;
-    }
+        return dp[i][buy][t] = profit;
 
+    }
     int maxProfit(vector<int>& prices) {
-        
-        // ans is still passed by reference since we want ALL branches to update the global maximum
-        vector<vector<vector<int>>>dp(prices.size()+1,vector<vector<int>>(3,vector<int>(2,-1)));
-        return solve(0, prices, 2, 1,dp);
-        //return ans;
+        int n = prices.size();
+        vector<vector<vector<int>>>dp(n,vector<vector<int>>(2,vector<int>(3,-1)));
+        return helper(0,1,2,prices,dp);
     }
 };
