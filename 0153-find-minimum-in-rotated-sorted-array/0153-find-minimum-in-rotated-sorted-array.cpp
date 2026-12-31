@@ -1,4 +1,4 @@
-class Solution { // AUthor:- KaiHiwatari
+class Solution { 
 public:
     int findMin(vector<int>& nums) {
         int s = 0;
